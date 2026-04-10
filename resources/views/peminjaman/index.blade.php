@@ -1,12 +1,12 @@
 <x-app-layout>
-    <div class="py-12 bg-[#0f0f1a] min-h-screen">
+<div class="py-12 bg-[#0f0f1a] min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="mb-8">
                 <h2 class="text-2xl font-bold text-white uppercase tracking-tight">
                     Riwayat <span class="text-purple-500">Peminjaman Saya</span>
                 </h2>
                 <p class="text-gray-400 text-sm mt-1">
-                    Daftar peminjaman alat yang Anda lakukan
+                    Daftar riwayat peminjaman Anda. Gunakan tombol Kembalikan untuk melaporkan pengembalian alat.
                 </p>
             </div>
 
@@ -17,8 +17,8 @@
                             <tr class="text-gray-500 text-xs uppercase tracking-widest">
                                 <th class="px-6 py-4">NO</th>
                                 <th class="px-6 py-4">NAMA ALAT</th>
-                            <th class="px-6 py-4">WAKTU PINJAM</th>
-                            <th class="px-6 py-4">WAKTU KEMBALI</th>
+                                <th class="px-6 py-4">WAKTU PINJAM</th>
+                                <th class="px-6 py-4">WAKTU KEMBALI</th>
                                 <th class="px-6 py-4">STATUS</th>
                                 <th class="px-6 py-4 text-center">AKSI</th>
                             </tr>
@@ -75,31 +75,38 @@
                     {{ $peminjaman->links() }}
                 </div>
                 @endif
-            </div>
-        </div>
-    </div>
 
-    <!-- SweetAlert Konfirmasi Kembalikan -->
     <script>
-        document.querySelectorAll('.form-kembalikan').forEach(form => {
-            form.addEventListener('submit', function(e) {
-                e.preventDefault();
-                Swal.fire({
-                    title: 'Kembalikan alat?',
-                    text: "Pastikan alat dalam kondisi baik.",
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonColor: '#eab308',
-                    cancelButtonColor: '#6c757d',
-                    confirmButtonText: 'Ya, kembalikan!',
-                    cancelButtonText: 'Batal',
-                    background: '#1e1e2d',
-                    color: '#fff'
-                }).then((result) => {
-                    if (result.isConfirmed) form.submit();
-                });
-            });
-        });
+        const quotes = [
+            { text: '"Coding itu kayak pacaran, salah dikit aja bisa ngambek (error)."', author: "Anak PPLG" },
+            { text: '"First, solve the problem. Then, write the code."', author: "John Johnson" },
+            { text: '"Experience is the name everyone gives to their mistakes."', author: "Oscar Wilde" },
+            { text: '"Knowledge is power, but sharing it is a superpower."', author: "Ran Project" },
+            { text: '"Simplicity is the soul of efficiency."', author: "Austin Freeman" },
+            { text: '"Jangan berhenti pas capek, berhentilah pas beres (dan gak bug)."', author: "Motivasi SMK" },
+            { text: '"Code is like humor. When you have to explain it, it’s bad."', author: "Cory House" }
+        ];
+
+        function changeQuote() {
+            const quoteText = document.getElementById('text-quote');
+            const quoteAuthor = document.getElementById('author-quote');
+            
+            if(!quoteText || !quoteAuthor) return;
+
+            // Efek Fade Out
+            quoteText.style.opacity = 0;
+            quoteAuthor.style.opacity = 0;
+
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * quotes.length);
+                quoteText.innerText = quotes[randomIndex].text;
+                quoteAuthor.innerText = `— ${quotes[randomIndex].author} —`;
+                
+                // Efek Fade In
+                quoteText.style.opacity = 1;
+                quoteAuthor.style.opacity = 1;
+            }, 300);
+        }
     </script>
 
     @if(session('success'))

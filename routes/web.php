@@ -20,7 +20,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // 2. LAYANAN SISWA (RIWAYAT & PINJAM)
     Route::get('/peminjaman', [PeminjamanController::class, 'index'])->name('peminjaman.index');
     Route::post('/peminjaman/store', [PeminjamanController::class, 'store'])->name('peminjaman.store');
-    Route::get('/peminjaman/cetak', [PeminjamanController::class, 'cetakLaporan'])->name('peminjaman.cetak');
+
     Route::post('/peminjaman/kembalikan/{id}', [PeminjamanController::class, 'kembalikanSiswa'])->name('peminjaman.siswa.kembali');
 
     // 3. FITUR PROFILE
@@ -49,7 +49,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/petugas/peminjaman/selesaikan/{id}', [PeminjamanController::class, 'handleGetSelesaikan']);
         
         // LAPORAN PEMINJAMAN WITH FILTER
-        Route::get('/laporan/peminjaman', [PeminjamanController::class, 'laporan'])->name('laporan.peminjaman');
+Route::get('/laporan/peminjaman', [PeminjamanController::class, 'laporan'])->name('laporan.peminjaman');
+    Route::get('/peminjaman/cetak', [PeminjamanController::class, 'cetakLaporan'])->name('peminjaman.cetak');
     });
 });
 

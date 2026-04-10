@@ -11,8 +11,7 @@
                 </p>
             </div>
 
-            @if(Auth::user()->role === 'peminjam')
-                {{-- TAMPILAN UNTUK PEMINJAM (SISWA) --}}
+@if(Auth::user()->role === 'peminjam')
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     
                     {{-- KOTAK KIRI: SYARAT PINJAM --}}

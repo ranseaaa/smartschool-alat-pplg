@@ -13,44 +13,49 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     
-    // 1. DASHBOARD & KATALOG
+    // DASHBOARD & KATALOG
     Route::get('/dashboard', [AlatController::class, 'dashboard'])->name('dashboard');
     Route::get('/katalog', [PeminjamanController::class, 'katalog'])->name('peminjaman.katalog');
     
-    // 2. LAYANAN SISWA (RIWAYAT & PINJAM)
+    // LAYANAN SISWA (RIWAYAT & PINJAM)
     Route::get('/peminjaman', [PeminjamanController::class, 'index'])->name('peminjaman.index');
     Route::post('/peminjaman/store', [PeminjamanController::class, 'store'])->name('peminjaman.store');
-
     Route::post('/peminjaman/kembalikan/{id}', [PeminjamanController::class, 'kembalikanSiswa'])->name('peminjaman.siswa.kembali');
+    Route::post('/peminjaman/bayar-denda/{id}', [PeminjamanController::class, 'bayarDendaOnline'])->name('peminjaman.bayar.denda');
+    Route::get('/peminjaman/pay/{id}', [PeminjamanController::class, 'formPembayaran'])->name('peminjaman.pay');
+    Route::post('/peminjaman/pay/{id}', [PeminjamanController::class, 'prosesPembayaranSiswa'])->name('peminjaman.prosesPay');
 
-    // 3. FITUR PROFILE
+    // PROFILE
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
-    // 4. KHUSUS ROLE: ADMIN & PETUGAS
+    // KHUSUS ROLE: ADMIN & PETUGAS
     Route::middleware(['role:admin,petugas'])->group(function () {
-        // Route untuk DataTables user (JSON)
         Route::get('/user/json', [UserController::class, 'json'])->name('user.json');
         
         Route::resource('alat', AlatController::class);
         Route::resource('kategori', KategoriController::class);
         Route::resource('user', UserController::class);
         
-        // DAFTAR PENGAJUAN (Halaman Utama Petugas)
         Route::get('/petugas/peminjaman', [PeminjamanController::class, 'indexPetugas'])->name('petugas.peminjaman');
-
-        // AKSI PETUGAS (Setujui, Tolak, Selesaikan) - semuanya POST
+        
         Route::post('/petugas/peminjaman/approve/{id}', [PeminjamanController::class, 'approve'])->name('peminjaman.approve');
         Route::post('/petugas/peminjaman/reject/{id}', [PeminjamanController::class, 'reject'])->name('peminjaman.reject');
-        Route::post('/petugas/peminjaman/selesaikan/{id}', [PeminjamanController::class, 'selesaikanPetugas'])->name('peminjaman.selesaikan');
         
-        // GET handler to prevent MethodNotAllowed on direct URL access
-        Route::get('/petugas/peminjaman/selesaikan/{id}', [PeminjamanController::class, 'handleGetSelesaikan']);
+        Route::get('/petugas/peminjaman/selesaikan/{id}', [PeminjamanController::class, 'formSelesaikan'])->name('peminjaman.formSelesaikan');
+        Route::post('/petugas/peminjaman/selesaikan/{id}', [PeminjamanController::class, 'prosesSelesaikan'])->name('peminjaman.prosesSelesaikan');
         
-        // LAPORAN PEMINJAMAN WITH FILTER
-Route::get('/laporan/peminjaman', [PeminjamanController::class, 'laporan'])->name('laporan.peminjaman');
-    Route::get('/peminjaman/cetak', [PeminjamanController::class, 'cetakLaporan'])->name('peminjaman.cetak');
+        Route::post('/petugas/peminjaman/bayar/{id}', [PeminjamanController::class, 'prosesPembayaran'])->name('peminjaman.bayar');
+        
+        Route::get('/laporan/peminjaman', [PeminjamanController::class, 'laporan'])->name('laporan.peminjaman');
+        Route::get('/peminjaman/cetak', [PeminjamanController::class, 'cetakLaporan'])->name('peminjaman.cetak');
+        Route::post('/petugas/peminjaman/tandai-lunas/{id}', [PeminjamanController::class, 'tandaiLunas'])->name('peminjaman.tandaiLunas');
+        Route::post('/petugas/peminjaman/konfirmasi-bayar/{id}', [PeminjamanController::class, 'konfirmasiPembayaran'])->name('peminjaman.konfirmasi');
+        
+        // NOTIFIKASI WHATSAPP
+        Route::post('/petugas/peminjaman/notifikasi-wa/{id}', [PeminjamanController::class, 'kirimNotifikasiWA'])->name('peminjaman.notifikasi.wa');
     });
 });
 

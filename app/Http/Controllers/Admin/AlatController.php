@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Alat;
 use App\Models\Kategori;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 class AlatController extends Controller
 {
@@ -33,7 +34,7 @@ class AlatController extends Controller
     }
 
     /**
-     * Menampilkan daftar alat dengan search & pagination
+     * Menampilkan daftar alat dengan search & pagination, serta statistik
      */
     public function index(Request $request)
     {
@@ -47,14 +48,20 @@ class AlatController extends Controller
                              });
             })
             ->orderBy('id', 'desc')
-            ->paginate(10)  // 10 data per halaman
-            ->appends(['search' => $search]); // menjaga search saat pindah halaman
+            ->paginate(10)
+            ->appends(['search' => $search]);
 
-        return view('admin.alat.index', compact('alats', 'search'));
+        // Statistik untuk ditampilkan di view
+        $total_alat = Alat::count();
+        $total_tersedia = Alat::where('status', 'tersedia')->count();
+        $total_dipinjam = Alat::where('status', 'dipinjam')->count();
+        $total_rusak = Alat::where('status', 'rusak')->count();
+
+        return view('admin.alat.index', compact('alats', 'search', 'total_alat', 'total_tersedia', 'total_dipinjam', 'total_rusak'));
     }
 
     /**
-     * Form tambah alat (tanpa merk)
+     * Form tambah alat (tanpa merk, dengan foto)
      */
     public function create()
     {
@@ -63,7 +70,7 @@ class AlatController extends Controller
     }
 
     /**
-     * Menyimpan alat baru (tanpa merk)
+     * Menyimpan alat baru (dengan foto)
      */
     public function store(Request $request)
     {
@@ -71,21 +78,27 @@ class AlatController extends Controller
             'nama_alat'   => 'required|string|max:255',
             'kategori_id' => 'required|exists:kategoris,id',
             'status'      => 'required|in:tersedia,rusak,dipinjam',
-            // 'merk' dihilangkan sesuai permintaan
+            'foto'        => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
-        Alat::create([
+        $data = [
             'nama_alat'   => $request->nama_alat,
             'kategori_id' => $request->kategori_id,
             'status'      => $request->status,
-            // Jika tabel masih punya kolom 'merk', biarkan NULL atau isi default
-        ]);
+        ];
+
+        if ($request->hasFile('foto')) {
+            $path = $request->file('foto')->store('alat_foto', 'public');
+            $data['foto'] = $path;
+        }
+
+        Alat::create($data);
 
         return redirect()->route('alat.index')->with('success', 'Alat baru berhasil ditambahkan!');
     }
 
     /**
-     * Form edit alat (tanpa merk)
+     * Form edit alat (dengan foto)
      */
     public function edit($id)
     {
@@ -95,7 +108,7 @@ class AlatController extends Controller
     }
 
     /**
-     * Update data alat (tanpa merk)
+     * Update data alat (dengan foto)
      */
     public function update(Request $request, $id)
     {
@@ -103,24 +116,39 @@ class AlatController extends Controller
             'nama_alat'   => 'required|string|max:255',
             'kategori_id' => 'required|exists:kategoris,id',
             'status'      => 'required|in:tersedia,rusak,dipinjam',
+            'foto'        => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         $alat = Alat::findOrFail($id);
-        $alat->update([
+        $data = [
             'nama_alat'   => $request->nama_alat,
             'kategori_id' => $request->kategori_id,
             'status'      => $request->status,
-        ]);
+        ];
+
+        if ($request->hasFile('foto')) {
+            // Hapus foto lama jika ada
+            if ($alat->foto) {
+                Storage::disk('public')->delete($alat->foto);
+            }
+            $path = $request->file('foto')->store('alat_foto', 'public');
+            $data['foto'] = $path;
+        }
+
+        $alat->update($data);
 
         return redirect()->route('alat.index')->with('success', 'Data alat berhasil diperbarui!');
     }
 
     /**
-     * Hapus alat
+     * Hapus alat (beserta foto)
      */
     public function destroy($id)
     {
         $alat = Alat::findOrFail($id);
+        if ($alat->foto) {
+            Storage::disk('public')->delete($alat->foto);
+        }
         $alat->delete();
 
         return redirect()->route('alat.index')->with('success', 'Alat berhasil dihapus dari sistem!');

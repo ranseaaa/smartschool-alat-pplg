@@ -13,7 +13,8 @@ class Alat extends Model
         'kategori_id',
         'nama_alat',
         'status',
-        'kode_alat',          // <-- tambahkan ini
+        'kode_alat', 
+        'foto',
     ];
 
     public function kategori()

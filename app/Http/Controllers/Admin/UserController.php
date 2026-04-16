@@ -12,7 +12,7 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $users = \App\Models\User::when($request->search, function($q, $search) {
+        $users = User::when($request->search, function($q, $search) {
             return $q->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%");
         })->orderBy('id')->paginate(10);
         return view('admin.user.index', compact('users'));
@@ -24,7 +24,7 @@ class UserController extends Controller
         return response()->json(['data' => $users]);
     }
 
-   public function data(Request $request)
+    public function data(Request $request)
     {
         $users = User::select(['id', 'name', 'email', 'role']);
         return DataTables::of($users)
@@ -50,7 +50,7 @@ class UserController extends Controller
 
     public function json()
     {
-        $users = \App\Models\User::select('id', 'name', 'email', 'role')->get();
+        $users = User::select('id', 'name', 'email', 'role')->get();
         return response()->json(['data' => $users]);
     }
 
@@ -62,17 +62,19 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users,email',
+            'role'     => 'required|in:admin,petugas,peminjam',
+            'no_wa'    => 'nullable|string|max:20',
             'password' => 'required|string|min:8',
-            'role' => 'required|in:admin,petugas,peminjam',
         ]);
 
         User::create([
-            'name' => $request->name,
-            'email' => $request->email,
+            'name'     => $request->name,
+            'email'    => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $request->role, // <--- Pastikan ini bukan 'peminjam' (string tetap)
+            'role'     => $request->role,
+            'no_wa'    => $request->no_wa,
         ]);
 
         return redirect()->route('user.index')->with('success', 'User berhasil ditambahkan!');
@@ -86,20 +88,25 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
-            'role' => 'required|in:admin,petugas,peminjam',
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'role'     => 'required|in:admin,petugas,peminjam',
+            'no_wa'    => 'nullable|string|max:20',
+            'password' => 'nullable|string|min:8',
         ]);
 
-        $user->update([
-            'name' => $request->name,
+        $data = [
+            'name'  => $request->name,
             'email' => $request->email,
-            'role' => $request->role,
-        ]);
+            'role'  => $request->role,
+            'no_wa' => $request->no_wa,
+        ];
 
         if ($request->filled('password')) {
-            $user->update(['password' => Hash::make($request->password)]);
+            $data['password'] = Hash::make($request->password);
         }
+
+        $user->update($data);
 
         return redirect()->route('user.index')->with('success', 'User berhasil diupdate!');
     }

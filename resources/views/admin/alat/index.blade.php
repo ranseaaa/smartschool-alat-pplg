@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="py-12 bg-[#0f0f1a] min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <!-- Header + Search + Tombol Tambah -->
+            <!-- Header -->
             <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
                 <h2 class="text-2xl font-bold text-white uppercase tracking-tight">
                     Inventaris <span class="text-purple-500">Alat PPLG</span>
@@ -25,6 +25,46 @@
                 </div>
             </div>
 
+            <!-- Statistik Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="bg-[#1e1e2d] rounded-2xl p-4 border border-gray-800">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-xs uppercase tracking-wider">Total Alat</p>
+                            <p class="text-2xl font-bold text-white">{{ $total_alat }}</p>
+                        </div>
+                        <div class="text-purple-400 text-2xl">📦</div>
+                    </div>
+                </div>
+                <div class="bg-[#1e1e2d] rounded-2xl p-4 border border-gray-800">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-xs uppercase tracking-wider">Tersedia</p>
+                            <p class="text-2xl font-bold text-green-400">{{ $total_tersedia }}</p>
+                        </div>
+                        <div class="text-green-400 text-2xl">✅</div>
+                    </div>
+                </div>
+                <div class="bg-[#1e1e2d] rounded-2xl p-4 border border-gray-800">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-xs uppercase tracking-wider">Dipinjam</p>
+                            <p class="text-2xl font-bold text-yellow-400">{{ $total_dipinjam }}</p>
+                        </div>
+                        <div class="text-yellow-400 text-2xl">🔵</div>
+                    </div>
+                </div>
+                <div class="bg-[#1e1e2d] rounded-2xl p-4 border border-gray-800">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-xs uppercase tracking-wider">Rusak</p>
+                            <p class="text-2xl font-bold text-red-400">{{ $total_rusak }}</p>
+                        </div>
+                        <div class="text-red-400 text-2xl">⚠️</div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Card Tabel -->
             <div class="bg-[#1e1e2d] overflow-hidden shadow-2xl rounded-[2.5rem] border border-gray-800 p-8">
                 <div class="overflow-x-auto">
@@ -32,6 +72,7 @@
                         <thead>
                             <tr class="text-gray-500 text-xs uppercase tracking-widest">
                                 <th class="px-6 py-4">NO</th>
+                                <th class="px-6 py-4">FOTO</th>
                                 <th class="px-6 py-4">ID ALAT (Kode Khusus)</th>
                                 <th class="px-6 py-4">NAMA ALAT</th>
                                 <th class="px-6 py-4">KATEGORI</th>
@@ -43,6 +84,13 @@
                             @forelse($alats as $index => $alat)
                             <tr class="bg-[#2b2b3d]/50 hover:bg-[#2b2b3d] transition">
                                 <td class="px-6 py-4 font-bold">{{ $alats->firstItem() + $index }}</td>
+                                <td class="px-6 py-4">
+                                    @if($alat->foto)
+                                        <img src="{{ Storage::url($alat->foto) }}" class="w-12 h-12 object-cover rounded-lg cursor-pointer hover:opacity-80 transition" onclick="showFullImage('{{ Storage::url($alat->foto) }}')">
+                                    @else
+                                        <div class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-center text-gray-500 text-xs">No img</div>
+                                    @endif
+                                </td>
                                 <td class="px-6 py-4 font-mono text-purple-400">{{ $alat->kode_alat ?? '-' }}</td>
                                 <td class="px-6 py-4">{{ $alat->nama_alat }}</td>
                                 <td class="px-6 py-4">{{ $alat->kategori->nama_kategori ?? '-' }}</td>
@@ -80,7 +128,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="6" class="px-6 py-8 text-center text-gray-500">Tidak ada data alat.</td>
+                                <td colspan="7" class="px-6 py-8 text-center text-gray-500">Tidak ada data alat.↩
                             </tr>
                             @endforelse
                         </tbody>
@@ -95,9 +143,37 @@
         </div>
     </div>
 
-    <!-- SweetAlert untuk konfirmasi hapus alat -->
+    <!-- Modal untuk melihat full gambar -->
+    <div id="imageModal" class="fixed inset-0 z-50 hidden bg-black/90 items-center justify-center" onclick="closeImageModal()">
+        <div class="relative max-w-4xl max-h-screen p-4">
+            <img id="modalImage" src="" class="max-w-full max-h-screen object-contain rounded-lg shadow-2xl">
+            <button class="absolute top-4 right-4 text-white text-3xl hover:text-gray-300" onclick="closeImageModal()">&times;</button>
+        </div>
+    </div>
+
+    <style>
+        #imageModal {
+            backdrop-filter: blur(5px);
+        }
+    </style>
+
     <script>
-        // Konfirmasi hapus alat
+        function showFullImage(src) {
+            document.getElementById('modalImage').src = src;
+            document.getElementById('imageModal').classList.remove('hidden');
+            document.getElementById('imageModal').classList.add('flex');
+        }
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.add('hidden');
+            document.getElementById('imageModal').classList.remove('flex');
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeImageModal();
+            }
+        });
+
+        // Konfirmasi hapus alat dengan SweetAlert
         document.querySelectorAll('.btn-delete-alat').forEach(button => {
             button.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -122,7 +198,6 @@
         });
     </script>
 
-    <!-- Notifikasi sukses/error dari session -->
     @if(session('success'))
     <script>
         Swal.fire({

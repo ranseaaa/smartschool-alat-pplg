@@ -23,6 +23,13 @@
                         </div>
                     </div>
 
+                    <!-- Tambahan: Nomor WhatsApp -->
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-widest text-gray-500 mb-2 ml-1">Nomor WhatsApp</label>
+                        <input type="text" name="no_wa" value="{{ $user->no_wa }}" placeholder="08xxxxxxxxxx atau +62xxxxxxxxxx" class="w-full bg-[#2b2b3d] border-none rounded-2xl text-white p-4 focus:ring-2 focus:ring-purple-500 placeholder-gray-600 shadow-inner">
+                        <p class="text-gray-500 text-xs mt-1 ml-1">Gunakan awalan 08 atau +62. Diperlukan untuk notifikasi WhatsApp.</p>
+                    </div>
+
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                             <label class="block text-xs font-black uppercase tracking-widest text-gray-500 mb-2 ml-1">Ganti Password (Opsional)</label>
@@ -34,6 +41,7 @@
                             <select name="role" required class="w-full bg-[#2b2b3d] border-none rounded-2xl text-white p-4 focus:ring-2 focus:ring-purple-500 shadow-inner">
                                 <option value="peminjam" {{ $user->role == 'peminjam' ? 'selected' : '' }}>Siswa (Peminjam)</option>
                                 <option value="petugas" {{ $user->role == 'petugas' ? 'selected' : '' }}>Petugas Lab</option>
+                                <option value="admin" {{ $user->role == 'admin' ? 'selected' : '' }}>Admin</option>
                             </select>
                         </div>
                     </div>

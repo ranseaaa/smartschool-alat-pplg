@@ -20,7 +20,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role', // <--- INI KUNCINYA, RAN!
+        'role', 
+        'no_wa',
+        'foto_profil',
     ];
 
     /**

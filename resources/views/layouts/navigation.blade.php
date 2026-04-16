@@ -20,7 +20,6 @@
                             <svg class="ms-1 w-4 h-4 transition-transform" :class="{'rotate-180': open}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                         </button>
                         <div x-show="open" x-transition class="absolute z-50 mt-2 w-48 rounded-2xl bg-[#2b2b3d] border border-gray-700 shadow-2xl py-2">
-                            
                             <x-dropdown-link :href="route('kategori.index')" class="text-[10px] font-bold uppercase tracking-wider text-gray-300 hover:bg-purple-500 hover:text-white">Data Kategori</x-dropdown-link>
                             <x-dropdown-link :href="route('alat.index')" class="text-[10px] font-bold uppercase tracking-wider text-gray-300 hover:bg-purple-500 hover:text-white">Data Alat</x-dropdown-link>
                             <x-dropdown-link :href="route('user.index')" class="text-[10px] font-bold uppercase tracking-wider text-gray-300 hover:bg-purple-500 hover:text-white">Data Pengguna</x-dropdown-link>
@@ -39,34 +38,45 @@
                     </x-nav-link>
 
                     @if(Auth::user()->role !== 'peminjam')
-                        <x-nav-link :href="route('laporan.peminjaman')" :active="request()->routeIs('laporan.peminjaman')" class="text-purple-400">
+                        <x-nav-link :href="route('laporan.peminjaman')" :active="request()->routeIs('laporan.peminjaman')" class="text-xs font-black uppercase tracking-widest text-purple-400">
                             LAPORAN
                         </x-nav-link>
                     @endif
-
                 </div>
             </div>
 
+            <!-- Right side: Foto profil + nama + dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-xs font-black uppercase tracking-widest leading-4 rounded-md text-gray-500 bg-[#1e1e2d] hover:text-gray-300 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
-                            </div>
+                <div class="relative" x-data="{ open: false }" @click.outside="open = false">
+                    <div class="flex items-center gap-3">
+                        <!-- Avatar / Foto Profil (lingkaran) -->
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center text-white text-sm font-bold overflow-hidden shadow-md cursor-pointer" @click="open = !open">
+                            @if(Auth::user()->foto_profil)
+                                <img src="{{ Storage::url(Auth::user()->foto_profil) }}" class="w-full h-full object-cover">
+                            @else
+                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                            @endif
+                        </div>
+                        <!-- Tombol dropdown (nama + panah) -->
+                        <button @click="open = !open" class="inline-flex items-center px-2 py-2 text-xs font-black uppercase tracking-widest rounded-md text-gray-300 hover:text-white focus:outline-none transition">
+                            <span>{{ Auth::user()->name }}</span>
+                            <svg class="ms-1 h-4 w-4 transition-transform" :class="{'rotate-180': open}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                         </button>
-                    </x-slot>
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">Profile</x-dropdown-link>
-                        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                    </div>
+
+                    <!-- Dropdown menu (Profile & Logout) -->
+                    <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="transform opacity-0 scale-95" x-transition:enter-end="transform opacity-100 scale-100" x-transition:leave="transition ease-in duration-75" x-transition:leave-start="transform opacity-100 scale-100" x-transition:leave-end="transform opacity-0 scale-95" class="absolute z-50 right-0 mt-2 w-48 rounded-2xl bg-[#2b2b3d] border border-gray-700 shadow-2xl py-1" @click="open = false">
+                        <x-dropdown-link :href="route('profile.edit')" class="block px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-300 hover:bg-purple-500 hover:text-white rounded-md">
+                            {{ __('Profile') }}
+                        </x-dropdown-link>
+                        <form id="logout-form" action="{{ route('logout') }}" method="POST">
                             @csrf
+                            <button type="submit" class="logout-btn block w-full text-left px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-300 hover:bg-purple-500 hover:text-white rounded-md">
+                                {{ __('Log Out') }}
+                            </button>
                         </form>
-                        <a href="#" class="logout-btn block w-full px-4 py-2 text-start text-sm leading-5 text-gray-700 hover:bg-gray-100">
-                            Log Out
-                        </a>
-                    </x-slot>
-                </x-dropdown>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
